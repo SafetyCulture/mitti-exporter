@@ -3,6 +3,8 @@ package api_test
 import (
 	"net/http"
 	"path"
+	"runtime/debug"
+	"strings"
 
 	"gopkg.in/h2non/gock.v1"
 )
@@ -10,6 +12,7 @@ import (
 func initMockFeedsSet1(httpClient *http.Client) {
 	gock.InterceptClient(httpClient)
 	initMockEmptyNewFeeds()
+	initMockTrainingCourseProgressV2()
 
 	gock.New("http://localhost:9999").
 		Get("/feed/inspections").
@@ -157,11 +160,6 @@ func initMockFeedsSet1(httpClient *http.Client) {
 		File("mocks/set_1/feed_assets_1.json")
 
 	gock.New("http://localhost:9999").
-		Get("/feed/training-course-progress").
-		Reply(200).
-		File("mocks/set_1/feed_training_course_progress_1.json")
-
-	gock.New("http://localhost:9999").
 		Get("/feed/issue_assignees").
 		Reply(200).
 		File("mocks/set_1/feed_issue_assignees_1.json")
@@ -175,6 +173,7 @@ func initMockFeedsSet1(httpClient *http.Client) {
 func initMockFeedsSet2(httpClient *http.Client) {
 	gock.InterceptClient(httpClient)
 	initMockEmptyNewFeeds()
+	initMockTrainingCourseProgressV2()
 
 	gock.New("http://localhost:9999").
 		Get("/feed/inspections").
@@ -278,11 +277,6 @@ func initMockFeedsSet2(httpClient *http.Client) {
 		File("mocks/set_1/feed_assets_1.json")
 
 	gock.New("http://localhost:9999").
-		Get("/feed/training-course-progress").
-		Reply(200).
-		File("mocks/set_1/feed_training_course_progress_1.json")
-
-	gock.New("http://localhost:9999").
 		Get("/feed/issue_assignees").
 		Reply(200).
 		File("mocks/set_1/feed_issue_assignees_1.json")
@@ -296,6 +290,7 @@ func initMockFeedsSet2(httpClient *http.Client) {
 func initMockFeedsSet3(httpClient *http.Client) {
 	gock.InterceptClient(httpClient)
 	initMockEmptyNewFeeds()
+	initMockTrainingCourseProgressV2()
 
 	gock.New("http://localhost:9999").
 		Get("/feed/inspections").
@@ -393,11 +388,6 @@ func initMockFeedsSet3(httpClient *http.Client) {
 		File("mocks/set_1/feed_assets_1.json")
 
 	gock.New("http://localhost:9999").
-		Get("/feed/training-course-progress").
-		Reply(200).
-		File("mocks/set_1/feed_training_course_progress_1.json")
-
-	gock.New("http://localhost:9999").
 		Get("/feed/issue_assignees").
 		Reply(200).
 		File("mocks/set_1/feed_issue_assignees_1.json")
@@ -429,6 +419,37 @@ func initMockInspectionItemsFeed(httpClient *http.Client) {
 		Get("/feed/inspection_items").
 		Reply(200).
 		File("mocks/items_ignore_fields/feed_inspection_items.json")
+}
+
+// initMockTrainingCourseProgressV2 serves the v2 course progress feed and the metadata it is joined with. It must
+// be registered before the users feed mock: both feeds request /feed/users concurrently, and the training request
+// is told apart by its call stack, as gock matches synchronously on the requesting goroutine.
+func initMockTrainingCourseProgressV2() {
+	gock.New("http://localhost:9999").
+		Get("^/training/v2/feed/training-course-progress$").
+		MatchParam("completion_status", "COMPLETION_STATUS_COMPLETED").
+		Reply(200).
+		File("mocks/set_1/feed_training_course_progress_v2_1.json")
+
+	gock.New("http://localhost:9999").
+		Get("^/training/courses/v1$").
+		Reply(200).
+		File("mocks/set_1/training_courses_1.json")
+
+	gock.New("http://localhost:9999").
+		Get("^/training/courses/v1/enrollments$").
+		Reply(200).
+		File("mocks/set_1/training_course_enrollments_1.json")
+
+	gock.New("http://localhost:9999").
+		Get("^/feed/users$").
+		Filter(calledFromTrainingCourseProgressFeed).
+		Reply(200).
+		File("mocks/set_1/training_users_1.json")
+}
+
+func calledFromTrainingCourseProgressFeed(_ *http.Request) bool {
+	return strings.Contains(string(debug.Stack()), "(*TrainingCourseProgressFeed).Export")
 }
 
 func resetMocks(httpClient *http.Client) {

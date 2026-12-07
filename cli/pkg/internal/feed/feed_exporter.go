@@ -316,7 +316,7 @@ func (e *ExporterFeedClient) GetFeeds() []Feed {
 			Limit:       e.configuration.ExportAssetLimit,
 		},
 		&TrainingCourseProgressFeed{
-			Incremental:      false, // CourseProgress doesn't support modified after filters,
+			Incremental:      false, // full refresh is part of this table's contract, although the v2 feed supports modified_after
 			Limit:            e.configuration.ExportCourseProgressLimit,
 			CompletionStatus: "COMPLETION_STATUS_COMPLETED",
 		},

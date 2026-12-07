@@ -1,0 +1,36 @@
+{
+    "items": [
+        {
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "4c5b19c1-b754-49a4-ac3e-a72d158a5a3d",
+            "start_at": "2022-10-01T00:00:00Z"
+        },
+        {
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "d64b8988-7cf4-4b8d-8368-1103c319f922",
+            "start_at": "2022-10-01T00:00:00Z"
+        },
+        {
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "839468bf-0d57-4dd1-8c5c-acb31fcfa6c1",
+            "start_at": "2022-10-01T00:00:00Z"
+        },
+        {
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "3f2e6fc4-924e-3f04-9929-a0684d670afc",
+            "start_at": "2022-10-01T00:00:00Z"
+        },
+        {
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "a424d7f8-7378-442d-bc22-f4df684165c3",
+            "start_at": "2022-10-01T00:00:00Z"
+        },
+        {
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "0f0f0f0f-0000-4000-8000-000000000001",
+            "start_at": "2022-10-01T00:00:00Z",
+            "due_at": "2022-11-01T00:00:00Z"
+        }
+    ],
+    "next_page_token": ""
+}

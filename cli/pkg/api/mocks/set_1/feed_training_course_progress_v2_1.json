@@ -1,0 +1,44 @@
+{
+    "metadata": {
+        "next_page": null,
+        "next_page_token": null
+    },
+    "data": [
+        {
+            "opened_at": "2022-10-07T02:08:46.289Z",
+            "total_lessons": 6,
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "4c5b19c1-b754-49a4-ac3e-a72d158a5a3d",
+            "time_spent_seconds": 120
+        },
+        {
+            "opened_at": "2022-10-07T04:39:05.861Z",
+            "completed_at": "",
+            "total_lessons": 6,
+            "completed_lessons": 0,
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "d64b8988-7cf4-4b8d-8368-1103c319f922",
+            "progress_percent": 0,
+            "score": 0,
+            "time_spent_seconds": 0
+        },
+        {
+            "opened_at": "2022-10-10T21:06:22.727Z",
+            "total_lessons": 6,
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "839468BF-0D57-4DD1-8C5C-ACB31FCFA6C1"
+        },
+        {
+            "opened_at": "2022-10-11T04:21:30.861Z",
+            "total_lessons": 6,
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "3f2e6fc4-924e-3f04-9929-a0684d670afc"
+        },
+        {
+            "opened_at": "2022-10-11T05:07:52.748Z",
+            "total_lessons": 6,
+            "course_id": "733e547a8a7dfb438d27acc8",
+            "user_id": "a424d7f8-7378-442d-bc22-f4df684165c3"
+        }
+    ]
+}

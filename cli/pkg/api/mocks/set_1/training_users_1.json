@@ -1,0 +1,14 @@
+{
+    "metadata": {
+        "next_page": null,
+        "remaining_records": 0
+    },
+    "data": [
+        {"id": "user_4c5b19c1b75449a4ac3ea72d158a5a3d", "organisation_id": "role_123", "email": "a@example.com", "firstname": "Tony", "lastname": "Blair", "active": true},
+        {"id": "user_d64b89887cf44b8d83681103c319f922", "organisation_id": "role_123", "email": "b@example.com", "firstname": "John", "lastname": "Murphy", "active": true},
+        {"id": "user_839468bf0d574dd18c5cacb31fcfa6c1", "organisation_id": "role_123", "email": "c@example.com", "firstname": "Ryan", "lastname": "Black", "active": false},
+        {"id": "user_3f2e6fc4924e3f049929a0684d670afc", "organisation_id": "role_123", "email": "d@example.com", "firstname": "Joe", "lastname": "White", "active": true},
+        {"id": "user_a424d7f87378442dbc22f4df684165c3", "organisation_id": "role_123", "email": "e@example.com", "firstname": "Janet", "lastname": "Polqa", "active": true},
+        {"id": "user_0f0f0f0f000040008000000000000001", "organisation_id": "role_123", "email": "f@example.com", "firstname": "Not", "lastname": "Started", "active": true}
+    ]
+}
