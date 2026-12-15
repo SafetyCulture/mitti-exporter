@@ -70,3 +70,48 @@ func TestConfigurationManager_SaveConfiguration_should_tighten_existing_world_re
 	require.NoError(t, err)
 	assert.Zero(t, info.Mode().Perm()&0o077, "a config holding an access token must not be readable by group or others")
 }
+
+func TestConfigurationManager_SaveConfiguration_should_create_target_of_dangling_symlink(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("creating symlinks needs extra privileges on Windows")
+	}
+
+	dir := t.TempDir()
+	target := filepath.Join(dir, "secrets.yaml")
+	link := filepath.Join(dir, "mitti-exporter.yaml")
+	require.NoError(t, os.Symlink(target, link))
+
+	cm := api.NewConfigurationManager(dir, "mitti-exporter.yaml")
+	cm.Configuration.AccessToken = "access-token"
+	require.NoError(t, cm.SaveConfiguration())
+
+	info, err := os.Lstat(link)
+	require.NoError(t, err)
+	assert.NotZero(t, info.Mode()&os.ModeSymlink, "the symlink must be kept")
+
+	saved, err := api.NewConfigurationManagerFromFile("", target)
+	require.NoError(t, err)
+	assert.Equal(t, "access-token", saved.Configuration.AccessToken)
+}
+
+func TestConfigurationManager_SaveConfiguration_should_leave_read_only_file_unchanged(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX file modes are not enforced on Windows")
+	}
+	if os.Geteuid() == 0 {
+		t.Skip("root can write read-only files")
+	}
+
+	dir := t.TempDir()
+	path := filepath.Join(dir, "mitti-exporter.yaml")
+	require.NoError(t, os.WriteFile(path, []byte("access_token: old"), 0o400))
+	require.NoError(t, os.Chmod(path, 0o400))
+
+	cm := api.NewConfigurationManager(dir, "mitti-exporter.yaml")
+	cm.Configuration.AccessToken = "access-token"
+	assert.Error(t, cm.SaveConfiguration())
+
+	data, err := os.ReadFile(path)
+	require.NoError(t, err)
+	assert.Equal(t, "access_token: old", string(data))
+}

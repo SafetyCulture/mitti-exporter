@@ -282,32 +282,25 @@ func (c *ConfigurationManager) SaveConfiguration() error {
 	return nil
 }
 
-// writeOwnerOnlyFile replaces path with data without exposing data in a file other users can read.
-// The data is written to a temporary file created with mode 0600 and then renamed over path, so a
-// failure at any step leaves the previous file in place. Symlinks are followed so that the file they
-// point to is updated, as os.WriteFile would.
+// writeOwnerOnlyFile writes data to path in place, restricting the file to its owner before any
+// credentials are written to it. Writing in place keeps the permissions and ACL of an existing file,
+// and a symbolic link is followed to the file it points to, as os.WriteFile does.
 func writeOwnerOnlyFile(path string, data []byte) error {
-	target := path
-	if resolved, err := filepath.EvalSymlinks(path); err == nil {
-		target = resolved
-	}
-
-	tmp, err := os.CreateTemp(filepath.Dir(target), "."+filepath.Base(target)+".tmp-*")
+	// Opening without O_TRUNC leaves a read-only file untouched and fails before anything changes.
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE, 0600)
 	if err != nil {
 		return err
 	}
-	name := tmp.Name()
-	_, writeErr := tmp.Write(data)
-	syncErr := tmp.Sync()
-	if err := errors.Join(writeErr, syncErr, tmp.Close()); err != nil {
-		_ = os.Remove(name)
-		return err
+	// A file that cannot be restricted fails here, before any credentials are written.
+	if err := f.Chmod(0600); err != nil {
+		return errors.Join(err, f.Close())
 	}
-	if err := os.Rename(name, target); err != nil {
-		_ = os.Remove(name)
-		return err
+	if err := f.Truncate(0); err != nil {
+		return errors.Join(err, f.Close())
 	}
-	return nil
+	_, writeErr := f.Write(data)
+	syncErr := f.Sync()
+	return errors.Join(writeErr, syncErr, f.Close())
 }
 
 // BuildConfigurationWithDefaults will set up an initial configuration with default values
