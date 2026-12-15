@@ -27,6 +27,30 @@ func TestConfigurationManager_SaveConfiguration_should_write_owner_only_file(t *
 	assert.Equal(t, os.FileMode(0600), info.Mode().Perm())
 }
 
+func TestConfigurationManager_SaveConfiguration_should_update_symlink_target(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("creating symlinks needs extra privileges on Windows")
+	}
+
+	dir := t.TempDir()
+	target := filepath.Join(dir, "dotfiles-mitti-exporter.yaml")
+	link := filepath.Join(dir, "mitti-exporter.yaml")
+	require.NoError(t, os.WriteFile(target, []byte("access_token: old"), 0o600))
+	require.NoError(t, os.Symlink(target, link))
+
+	cm := api.NewConfigurationManager(dir, "mitti-exporter.yaml")
+	cm.Configuration.AccessToken = "access-token"
+	require.NoError(t, cm.SaveConfiguration())
+
+	info, err := os.Lstat(link)
+	require.NoError(t, err)
+	assert.NotZero(t, info.Mode()&os.ModeSymlink, "the symlink must be kept")
+
+	saved, err := api.NewConfigurationManagerFromFile("", target)
+	require.NoError(t, err)
+	assert.Equal(t, "access-token", saved.Configuration.AccessToken)
+}
+
 func TestConfigurationManager_SaveConfiguration_should_tighten_existing_world_readable_file(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX file modes are not enforced on Windows")

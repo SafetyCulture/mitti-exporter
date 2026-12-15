@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -275,14 +276,36 @@ func (c *ConfigurationManager) SaveConfiguration() error {
 	if err != nil {
 		return fmt.Errorf("marshal: %w", err)
 	}
-	// The file holds the access token and SHEQSY password, so it must be readable by the owner only.
-	// os.WriteFile keeps the mode of an existing file, so the mode is set explicitly as well.
-	path := filepath.Join(c.path, c.fileName)
-	if err := os.WriteFile(path, data, 0600); err != nil {
+	if err := writeOwnerOnlyFile(filepath.Join(c.path, c.fileName), data); err != nil {
 		return fmt.Errorf("writing file %s: %w", c.fileName, err)
 	}
-	if err := os.Chmod(path, 0600); err != nil {
-		return fmt.Errorf("setting permissions on file %s: %w", c.fileName, err)
+	return nil
+}
+
+// writeOwnerOnlyFile replaces path with data without exposing data in a file other users can read.
+// The data is written to a temporary file created with mode 0600 and then renamed over path, so a
+// failure at any step leaves the previous file in place. Symlinks are followed so that the file they
+// point to is updated, as os.WriteFile would.
+func writeOwnerOnlyFile(path string, data []byte) error {
+	target := path
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		target = resolved
+	}
+
+	tmp, err := os.CreateTemp(filepath.Dir(target), "."+filepath.Base(target)+".tmp-*")
+	if err != nil {
+		return err
+	}
+	name := tmp.Name()
+	_, writeErr := tmp.Write(data)
+	syncErr := tmp.Sync()
+	if err := errors.Join(writeErr, syncErr, tmp.Close()); err != nil {
+		_ = os.Remove(name)
+		return err
+	}
+	if err := os.Rename(name, target); err != nil {
+		_ = os.Remove(name)
+		return err
 	}
 	return nil
 }
