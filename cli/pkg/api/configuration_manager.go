@@ -275,8 +275,14 @@ func (c *ConfigurationManager) SaveConfiguration() error {
 	if err != nil {
 		return fmt.Errorf("marshal: %w", err)
 	}
-	if err := os.WriteFile(filepath.Join(c.path, c.fileName), data, 0666); err != nil {
+	// The file holds the access token and SHEQSY password, so it must be readable by the owner only.
+	// os.WriteFile keeps the mode of an existing file, so the mode is set explicitly as well.
+	path := filepath.Join(c.path, c.fileName)
+	if err := os.WriteFile(path, data, 0600); err != nil {
 		return fmt.Errorf("writing file %s: %w", c.fileName, err)
+	}
+	if err := os.Chmod(path, 0600); err != nil {
+		return fmt.Errorf("setting permissions on file %s: %w", c.fileName, err)
 	}
 	return nil
 }

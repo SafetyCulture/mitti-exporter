@@ -49,6 +49,16 @@ This is a monorepo containing both the CLI and the desktop UI:
 
 The UI references the CLI as a local module via Go workspaces, so both always build against the same code.
 
+## Access Token
+
+The CLI reads your SafetyCulture API access token from the `access_token` setting in the config file. The `IAUD_ACCESS_TOKEN` environment variable overrides that setting. The `IAUD_` prefix is kept from the earlier SafetyCulture Exporter name.
+
+The config file stores the token in plain text, so keep it out of any git repository:
+
+* **CI, scheduled jobs, and any checked-in project:** set `IAUD_ACCESS_TOKEN` in your CI secret store or shell environment, and do not write the token into a file in the repository.
+* **Local use:** run `mitti-exporter configure` to create the config file. It prints the file's location and is created readable by your user only (mode `0600`). The default location is `./mitti-exporter.yaml` in the current directory; use `--config-path` to choose another.
+* The CLI still needs a config file to start, even when the token comes from `IAUD_ACCESS_TOKEN`. Run `configure` once, and keep that file outside any repository.
+
 ## Development
 
 ### Prerequisites
