@@ -27,7 +27,7 @@ is risky in this repo and which paths always need a human SME.
 Monorepo with two Go modules joined by `go.work`:
 
 | Workspace | Path | Stack | Lint and test |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | CLI | `cli/` (module `github.com/SafetyCulture/mitti-exporter`) | Go CLI | `cd cli && GOWORK=off go test ./...`; lint with `cd cli && GOWORK=off golangci-lint run` (config: `.golangci.yml`, also run by `pre-commit run -a`); SQL integration tests: `make integration-tests` in `cli/` (needs Docker databases) |
 | UI | `ui/` (Wails v2 desktop app, frontend in `ui/frontend/`, built with pnpm) | Go + web frontend | `cd ui && go test ./...`; build check: `wails build -platform darwin/universal -clean` (see `.github/workflows/ci-ui.yml`); there is no Go lint config or frontend test script for `ui/` |
 
