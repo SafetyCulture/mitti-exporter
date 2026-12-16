@@ -56,7 +56,7 @@ The CLI reads your SafetyCulture API access token from the `access_token` settin
 The config file stores the token in plain text, so keep it out of any git repository:
 
 * **CI, scheduled jobs, and any checked-in project:** set `IAUD_ACCESS_TOKEN` in your CI secret store or shell environment, and do not write the token into a file in the repository.
-* **Local use:** run `mitti-exporter configure` to create the config file. It prints the file's location. On macOS and Linux the file is readable by your user only (mode `0600`). On Windows the file is not restricted beyond the permissions of its folder, so keep it in a folder that only you can access. The default location is `./mitti-exporter.yaml` in the current directory; use `--config-path` to choose another.
+* **Local use:** run `mitti-exporter configure` to create the config file. It prints the file's location. On macOS and Linux the file is readable by your user only (mode `0600`). On Windows the file is not restricted beyond the permissions of its folder, so keep it in a folder that only you can access. The default location is `mitti-exporter/mitti-exporter.yaml` in your user config directory (`~/Library/Application Support` on macOS, `$XDG_CONFIG_HOME` or `~/.config` on Linux, `%AppData%` on Windows), so the token is not written into whatever directory you run the command from. If an earlier version left `mitti-exporter.yaml` in the current directory, the CLI moves it there the first time it runs, and says so. Use `--config-path` to keep the file somewhere else; an explicit path is never moved.
 * The CLI still needs a config file to start, even when the token comes from `IAUD_ACCESS_TOKEN`. Run `configure` once, and keep that file outside any repository.
 
 ## Development

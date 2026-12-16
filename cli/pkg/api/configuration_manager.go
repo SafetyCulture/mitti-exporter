@@ -276,7 +276,11 @@ func (c *ConfigurationManager) SaveConfiguration() error {
 	if err != nil {
 		return fmt.Errorf("marshal: %w", err)
 	}
-	if err := writeOwnerOnlyFile(filepath.Join(c.path, c.fileName), data); err != nil {
+	target := filepath.Join(c.path, c.fileName)
+	if err := os.MkdirAll(filepath.Dir(target), 0700); err != nil {
+		return fmt.Errorf("creating directory for %s: %w", c.fileName, err)
+	}
+	if err := writeOwnerOnlyFile(target, data); err != nil {
 		return fmt.Errorf("writing file %s: %w", c.fileName, err)
 	}
 	return nil
