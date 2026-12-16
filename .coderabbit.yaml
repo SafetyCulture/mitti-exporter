@@ -10,40 +10,40 @@ reviews:
       instructions: >-
         High-risk path (see REVIEW.md). Flag changes to the base image, entrypoint, volumes,
         or copied files, and anything that could bake credentials or config into the image.
-        Needs a human SME.
+        Needs a human reviewer who knows this area.
     - path: cli/pkg/httpapi/**
       instructions: >-
         High-risk path (see REVIEW.md). This client attaches the Authorization header to every
         API request. Flag any way the access token or request headers could be logged, printed
-        in errors, or sent to an unintended host. Needs a human SME.
+        in errors, or sent to an unintended host. Needs a human reviewer who knows this area.
     - path: cli/pkg/api/exporter_api.go
       instructions: >-
         High-risk path (see REVIEW.md). Builds the Bearer/Basic authorization header from the
-        access token. Flag token exposure in logs, errors, or diagnostics. Needs a human SME.
+        access token. Flag token exposure in logs, errors, or diagnostics. Needs a human reviewer who knows this area.
     - path: cli/pkg/api/configuration_manager.go
       instructions: >-
         High-risk path (see REVIEW.md). Reads and writes the config file holding access_token
         and database connection strings. Flag changes to what is stored, where, and with which
-        file permissions, and any logging of config values. Needs a human SME.
+        file permissions, and any logging of config values. Needs a human reviewer who knows this area.
     - path: cli/cmd/mitti-exporter/cmd/configure/**
       instructions: >-
         High-risk path (see REVIEW.md). Collects and persists credentials. Flag echoing or
-        logging of secrets. Needs a human SME.
+        logging of secrets. Needs a human reviewer who knows this area.
     - path: ui/app.go
       instructions: >-
         High-risk path (see REVIEW.md). Receives the API key from the UI, builds the
         Authorization header, and saves the token. Flag token exposure to logs or the frontend
-        beyond what is needed. Needs a human SME.
+        beyond what is needed. Needs a human reviewer who knows this area.
     - path: .github/workflows/**
       instructions: >-
         High-risk path (see REVIEW.md). CI and release pipelines with signing secrets.
         Flag secret exposure, unpinned or untrusted actions, widened permissions, and changes to
-        what gets published. Needs a human SME.
+        what gets published. Needs a human reviewer who knows this area.
     - path: "{.github/CODEOWNERS,REVIEW.md,.coderabbit.yaml,.github/PULL_REQUEST_TEMPLATE.md,CLAUDE.md,.claude/**,.mcp.json}"
       instructions: >-
         High-risk path (see REVIEW.md). These files control who approves changes and how AI
         reviews and coding agents behave. Flag anything that weakens review or approval
-        requirements. Needs a human SME.
+        requirements. Needs a human reviewer who knows this area.
     - path: cli/pkg/internal/feed/**
       instructions: >-
         Exported feeds are a customer-facing contract (see REVIEW.md, Exported Data Feeds).

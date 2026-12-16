@@ -1,20 +1,17 @@
 # Review Guidelines
 
 Review contract for `mitti-exporter`, covering human reviews, AI review tools, and PR
-self-review. Aligned with
-[RFC131](https://safetyculture.atlassian.net/wiki/spaces/ENG/pages/5487952167) and
-[RFC66](https://safetyculture.atlassian.net/wiki/spaces/ENG/pages/2881716914). This file is
-also the input for the risk-based PR approval pilot (ARCH-591): it tells an AI reviewer what
-is risky in this repo and which paths always need a human SME.
+self-review. It tells reviewers, human or automated, what is risky in this repo and which
+paths always need review by a maintainer who knows the area.
 
 ## Review Contract
 
 - AI-assisted and human-written code meet the same standards. Review the change, not the
   author or tool that produced it.
-- The PR author is responsible for addressing and resolving all CodeRabbit and Mitti AI
-  Review comments before merge. Reply to incorrect findings instead of silently resolving
+- The PR author is responsible for addressing and resolving all automated review comments
+  (such as CodeRabbit) before merge. Reply to incorrect findings instead of silently resolving
   them.
-- Human approval from a code owner is required. AI checks are advisory: do not use an AI
+- Approval from a code owner is required. AI checks are advisory: do not use an AI
   verdict to skip human review or to self-merge.
 - Treat AI findings as untrusted suggestions: verify against the codebase before acting.
   Never paste API tokens, customer data, or credentials into review comments or PR context.
@@ -91,14 +88,14 @@ pipelines. Schema is contract.
 - No new dependencies without checking license and security implications. CI runs
   `govulncheck`; do not suppress its findings.
 - Never commit secrets, credentials, real customer data, or signing material. Release
-  workflow secrets (`MAC_SIGNING_*`, etc.) stay in GitHub secrets.
+  workflow secrets stay in GitHub secrets.
 
 ## High-Risk Paths
 
-These paths always need a human SME reviewer, even if an AI reviewer rates the rest of the
-change LOW risk. The list is deliberately narrow; do not widen it to a broad glob.
+These paths always need review by a maintainer who knows the area, even if an AI reviewer
+rates the rest of the change low risk. The list is deliberately narrow; do not widen it to a broad glob.
 
-| Path | Why a human SME is needed |
+| Path | Why it needs closer review |
 | --- | --- |
 | `cli/Dockerfile` | Defines the published container image: base image, entrypoint, and volumes of what customers run. |
 | `cli/pkg/httpapi/**` | The HTTP client that attaches the `Authorization` header to every API request, plus retry behaviour. A mistake can leak or mishandle the token. |
@@ -106,7 +103,7 @@ change LOW risk. The list is deliberately narrow; do not widen it to a broad glo
 | `cli/pkg/api/configuration_manager.go` | Loads, validates, and writes the config file that stores `access_token` and database connection details. |
 | `cli/cmd/mitti-exporter/cmd/configure/**` | Interactive setup that collects and persists credentials. |
 | `ui/app.go` | The desktop app backend: it receives the API key from the UI, builds the `Authorization` header, and saves the token to the config. |
-| `.github/workflows/**` | CI and release pipelines with signing certificates and release publishing; changes affect what ships to customers. |
+| `.github/workflows/**` | CI and release pipelines that sign and publish releases; changes affect what ships to customers. |
 | `.github/CODEOWNERS`, `REVIEW.md`, `.coderabbit.yaml`, `.github/PULL_REQUEST_TEMPLATE.md` | They define who must approve and how AI reviews behave; weakening them weakens every later review. |
 | `CLAUDE.md`, `.claude/**`, `.mcp.json` | Agent instructions and tool config that steer what coding agents do in this repo. |
 
@@ -117,7 +114,7 @@ change LOW risk. The list is deliberately narrow; do not widen it to a broad glo
   files (`go.sum`, `go.work.sum`, `ui/frontend/pnpm-lock.yaml`). Instead verify they match
   their source (regenerate the mock, check the lock file change matches the manifest).
 - `ui/frontend/dist/`, `ui/build/`, and `THIRD_PARTY_NOTICES.md` output.
-- Broad refactors or ideas outside the PR's scope; prefer a follow-up ticket.
+- Broad refactors or ideas outside the PR's scope; prefer a follow-up issue.
 - Legacy untouched code unless the diff makes it unsafe.
 
 Prefer actionable findings with `file:line`, a concrete failure mode, and a suggested fix.
@@ -127,10 +124,9 @@ non-blocking suggestions.
 ## PR Expectations
 
 - Keep PRs small and scoped. Split large changes into incremental PRs.
-- Use the Jira key in branch, commit, and PR title (`[JIRA-1234]: Description`) and follow
-  `.github/PULL_REQUEST_TEMPLATE.md`.
-- Include summary, problem description, approach and trade-offs, testing evidence (commands
-  and results), deployment sequence if relevant, and breaking-change confirmation. For feed
+- Give the PR a clear title and follow `.github/PULL_REQUEST_TEMPLATE.md`.
+- Include a summary, the problem, the approach and trade-offs, testing evidence (commands and
+  results), and confirmation of whether the change is breaking. For feed
   changes say explicitly whether any column or table changes for existing consumers.
 - Mark ready for review only after self-review, AI review, and the build pass.
 
@@ -148,14 +144,14 @@ non-blocking suggestions.
   were addressed; review threads must be resolved before merge.
 - Reply to every bot comment: fix it, or rebut it with a reason, then resolve the thread.
   Do not fix silently.
-- If a PR touches a High-Risk Path, say so in the PR description so the human reviewer knows
-  an SME is needed.
+- If a PR touches a High-Risk Path, say so in the PR description so the reviewer knows it
+  needs closer review.
 
 ## Human Review Expectations
 
 - Aim to give a first review within 24 hours. Opinions and nitpicks are non-blocking.
 - Focus on design and established patterns, edge cases, race conditions, over-engineering,
-  test coverage, and complexity. Pass to an SME if you are not qualified to review.
+  test coverage, and complexity. Pass it to someone who knows the area if you are not qualified to review.
 - Verify that AI review comments were addressed or explicitly rebutted; do not approve a PR
   that bypasses required checks.
 - Do not relax on credential handling or feed schema changes because automated checks

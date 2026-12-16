@@ -139,6 +139,6 @@ No project skills found. Add skills to any of: `.claude/skills/`, `.agents/skill
 
 - Follow `REVIEW.md` for code review and PR self-review; it defines this repo's invariants
   (exported feed schema, credential handling, synthetic fixtures), the High-Risk Paths that need
-  a human SME, and the AI review workflow.
+  closer review, and the AI review workflow.
 - Before opening a PR, review your own diff against `REVIEW.md` and address or explicitly rebut
   every CodeRabbit comment. Resolve review threads before merge.
