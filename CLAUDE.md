@@ -134,3 +134,11 @@ Architecture not yet mapped. Follow existing patterns found in the codebase.
 ## Project Skills
 
 No project skills found. Add skills to any of: `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, or `.github/skills/` with a `SKILL.md` index file.
+
+## Code Review
+
+- Follow `REVIEW.md` for code review and PR self-review; it defines this repo's invariants
+  (exported feed schema, credential handling, synthetic fixtures), the High-Risk Paths that need
+  a human SME, and the AI review workflow.
+- Before opening a PR, review your own diff against `REVIEW.md` and address or explicitly rebut
+  every CodeRabbit comment. Resolve review threads before merge.
