@@ -99,7 +99,7 @@ These paths always need a human SME reviewer, even if an AI reviewer rates the r
 change LOW risk. The list is deliberately narrow; do not widen it to a broad glob.
 
 | Path | Why a human SME is needed |
-|---|---|
+| --- | --- |
 | `cli/Dockerfile` | Defines the published container image: base image, entrypoint, and volumes of what customers run. |
 | `cli/pkg/httpapi/**` | The HTTP client that attaches the `Authorization` header to every API request, plus retry behaviour. A mistake can leak or mishandle the token. |
 | `cli/pkg/api/exporter_api.go` | Builds the `Bearer`/`Basic` authorization header and client configuration from the access token. |
