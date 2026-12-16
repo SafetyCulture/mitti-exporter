@@ -87,8 +87,8 @@ pipelines. Schema is contract.
   errors.
 - No new dependencies without checking license and security implications. CI runs
   `govulncheck`; do not suppress its findings.
-- Never commit secrets, credentials, real customer data, or signing material. Release
-  workflow secrets stay in GitHub secrets.
+- Never commit secrets, credentials, real customer data, or signing material, and never
+  print them in workflow logs.
 
 ## High-Risk Paths
 
