@@ -9,7 +9,7 @@ A CLI tool for extracting your Mitti data
 ### Options
 
 ```
-      --config-path string   config file (default "./mitti-exporter.yaml")
+      --config-path string   config file (default: mitti-exporter/mitti-exporter.yaml in your user config directory)
   -h, --help                 help for mitti-exporter
 ```
 

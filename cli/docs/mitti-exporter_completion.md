@@ -17,7 +17,7 @@ See each sub-command's help for details on how to use the generated script.
 ### Options inherited from parent commands
 
 ```
-      --config-path string   config file (default "./mitti-exporter.yaml")
+      --config-path string   config file (default: mitti-exporter/mitti-exporter.yaml in your user config directory)
 ```
 
 ### SEE ALSO

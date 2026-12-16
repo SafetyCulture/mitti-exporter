@@ -44,6 +44,7 @@ func (a *App) startup(ctx context.Context) {
 		panic("failed to get settings directory")
 	}
 
+	migrateWorkingDirectorySettings(ctx, settingsDir)
 	configFile := resolveConfigFileName(settingsDir)
 
 	if !checkForConfigFile(settingsDir, configFile) {
@@ -334,30 +335,49 @@ func CreateSettingsDirectory() (string, error) {
 	return settingDir, nil
 }
 
+// GetSettingDirectoryPath returns the per-user directory that holds the settings file, which is
+// <os.UserConfigDir()>/mitti-exporter. On macOS that is ~/Library/Application Support/mitti-exporter.
 func GetSettingDirectoryPath() (string, error) {
-	switch osRuntime.GOOS {
-	case "darwin":
-		homeDir, err := os.UserHomeDir()
-		if err != nil {
-			return "", errors.New("can't get user's home directory")
-		}
-		newDir := filepath.Join(homeDir, "/Library/Application Support/mitti-exporter")
+	newDir, err := exporterAPI.DefaultConfigDir()
+	if err != nil {
+		return "", errors.New("can't get user's config directory")
+	}
+
+	if osRuntime.GOOS == "darwin" {
 		if _, err := os.Stat(newDir); os.IsNotExist(err) {
 			// Existing installs may still have their settings under the
 			// pre-rebrand directory name; keep using it if the new one
 			// hasn't been created yet, so settings aren't lost.
-			legacyDir := filepath.Join(homeDir, "/Library/Application Support/safetyculture-exporter")
-			if _, err := os.Stat(legacyDir); err == nil {
-				return legacyDir, nil
+			homeDir, err := os.UserHomeDir()
+			if err == nil {
+				legacyDir := filepath.Join(homeDir, "Library", "Application Support", "safetyculture-exporter")
+				if _, err := os.Stat(legacyDir); err == nil {
+					return legacyDir, nil
+				}
 			}
 		}
-		return newDir, nil
-	default:
-		wd, err := os.Getwd()
-		if err != nil {
-			return "", errors.New("can't get user's home directory")
-		}
-		return wd, nil
+	}
+	return newDir, nil
+}
+
+// migrateWorkingDirectorySettings moves a settings file that earlier versions kept in the working
+// directory on Windows and Linux into the settings directory, so the access token it holds is not
+// left in a folder that may be shared or committed.
+func migrateWorkingDirectorySettings(ctx context.Context, settingsDir string) {
+	if osRuntime.GOOS == "darwin" {
+		return
+	}
+	wd, err := os.Getwd()
+	if err != nil {
+		return
+	}
+	from, err := exporterAPI.MigrateLegacyConfig(settingsDir, wd)
+	if err != nil {
+		runtime.LogErrorf(ctx, "failed to move settings from %s to %s: %v", wd, settingsDir, err)
+		return
+	}
+	if from != "" {
+		runtime.LogInfof(ctx, "moved settings from %s to %s", from, settingsDir)
 	}
 }
 

@@ -3,12 +3,14 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/SafetyCulture/mitti-exporter/cmd/mitti-exporter/cmd/configure"
 	"github.com/SafetyCulture/mitti-exporter/cmd/mitti-exporter/cmd/export"
 	util "github.com/SafetyCulture/mitti-exporter/cmd/mitti-exporter/cmd/utils"
 	"github.com/SafetyCulture/mitti-exporter/internal/app/version"
+	exporterAPI "github.com/SafetyCulture/mitti-exporter/pkg/api"
 	"github.com/SafetyCulture/mitti-exporter/pkg/update"
 	"github.com/gookit/color"
 	"github.com/spf13/cobra"
@@ -67,7 +69,7 @@ func init() {
 	// will be global for your application.
 	cobra.OnInitialize(initConfig)
 
-	RootCmd.PersistentFlags().StringVar(&cfgFile, "config-path", "./mitti-exporter.yaml", "config file")
+	RootCmd.PersistentFlags().StringVar(&cfgFile, "config-path", "", "config file (default: mitti-exporter/mitti-exporter.yaml in your user config directory)")
 
 	configFlags()
 	bindFlags()
@@ -234,7 +236,7 @@ func initConfig() {
 // An explicit, custom --config-path is always used as-is.
 func resolveConfigFile(cfgFile string) string {
 	if cfgFile == "" {
-		cfgFile = "mitti-exporter.yaml"
+		return resolveDefaultConfigFile()
 	}
 
 	if _, err := os.Stat(cfgFile); err == nil {
@@ -248,4 +250,39 @@ func resolveConfigFile(cfgFile string) string {
 	}
 
 	return cfgFile
+}
+
+// resolveDefaultConfigFile picks the config file used when --config-path is not set. It lives in the
+// per-user config directory so the access token it holds stays out of the working directory, and a
+// file that an earlier version left in the working directory is moved there on first use. If the
+// user config directory cannot be determined it falls back to the working directory.
+func resolveDefaultConfigFile() string {
+	dir, err := exporterAPI.DefaultConfigDir()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "warning: %v; using the working directory for the config file\n", err)
+		return resolveConfigFile(exporterAPI.ConfigFileName)
+	}
+
+	if wd, err := os.Getwd(); err == nil {
+		from, err := exporterAPI.MigrateLegacyConfig(dir, wd)
+		switch {
+		case err != nil:
+			fmt.Fprintf(os.Stderr, "warning: could not move the config file to %s: %v\n", dir, err)
+		case from != "":
+			fmt.Fprintf(os.Stderr, "Moved your config file from %s to %s so the access token stays out of your working directory.\n"+
+				"Use --config-path to keep a config file somewhere else.\n", from, dir)
+		}
+	}
+
+	for _, name := range []string{exporterAPI.ConfigFileName, exporterAPI.LegacyConfigFileName} {
+		if path := filepath.Join(dir, name); fileExists(path) {
+			return path
+		}
+	}
+	return filepath.Join(dir, exporterAPI.ConfigFileName)
+}
+
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
 }
