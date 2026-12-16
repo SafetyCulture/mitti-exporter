@@ -1,6 +1,6 @@
 # Mitti Exporter
 
-[![Maintainability](https://api.codeclimate.com/v1/badges/39eecd9ef3573ecca044/maintainability)](https://codeclimate.com/github/SafetyCulture/mitti-exporter/maintainability) [![Test Coverage](https://api.codeclimate.com/v1/badges/39eecd9ef3573ecca044/test_coverage)](https://codeclimate.com/github/SafetyCulture/mitti-exporter/test_coverage)
+[![Maintainability](https://api.codeclimate.com/v1/badges/39eecd9ef3573ecca044/maintainability)](https://qlty.sh/gh/SafetyCulture/projects/mitti-exporter) [![Test Coverage](https://api.codeclimate.com/v1/badges/39eecd9ef3573ecca044/test_coverage)](https://qlty.sh/gh/SafetyCulture/projects/mitti-exporter)
 
 Mitti Exporter is available as both a **command-line tool (CLI)** and a **desktop application (UI)**. You can use it to export your data — inspections, templates, schedules, actions, and more — to multiple formats for business intelligence tools or record keeping. Available to all Premium and Enterprise customers.
 
@@ -10,25 +10,35 @@ For instructions on downloading and running Mitti Exporter, as well as interpret
 * [Run Mitti Exporter](https://developer.mitti.com/docs/mitti-exporter-run)
   * [Download](https://developer.mitti.com/docs/mitti-exporter-run#download)
   * [Configuration](https://developer.mitti.com/docs/mitti-exporter-run#configure)
+  * [Export data](https://developer.mitti.com/docs/mitti-exporter-run#export-data)
   * [Database support](https://developer.mitti.com/docs/mitti-exporter-database-support)
-  * [Docker support](https://developer.mitti.com/docs/mitti-exporter-docker-support)
   * [Errors](https://developer.mitti.com/docs/mitti-exporter-errors)
-* [Understand the data](https://developer.mitti.com/docs/mitti-exporter-data)
+  * [Scheduling](https://developer.mitti.com/docs/mitti-exporter-scheduling)
+  * [Updating](https://developer.mitti.com/docs/mitti-exporter-update)
+* [Understand the data](https://developer.mitti.com/docs/understanding-the-data)
   * [CSV or SQL?](https://developer.mitti.com/docs/mitti-exporter-csv-or-sql)
-  * [Inspections](https://developer.mitti.com/docs/mitti-exporter-data#inspections)
-  * [Inspection items](https://developer.mitti.com/docs/mitti-exporter-data#inspection-items)
-  * [Templates](https://developer.mitti.com/docs/mitti-exporter-data#templates)
-  * [Sites](https://developer.mitti.com/docs/mitti-exporter-data#sites)
-  * [Users](https://developer.mitti.com/docs/mitti-exporter-data#users)
-  * [Groups](https://developer.mitti.com/docs/mitti-exporter-data#groups)
-  * [Group users](https://developer.mitti.com/docs/mitti-exporter-data#group-users)
-  * [Activity log events](https://developer.mitti.com/docs/mitti-exporter-data#activity-log-events)
-  * [Schedules](https://developer.mitti.com/docs/mitti-exporter-data#schedules)
-  * [Schedule assignees](https://developer.mitti.com/docs/mitti-exporter-data#schedule-assignees)
-  * [Schedule occurrences](https://developer.mitti.com/docs/mitti-exporter-data#schedule-occurrences)
-  * [Actions](https://developer.mitti.com/docs/mitti-exporter-data#actions)
-  * [Actions assignees](https://developer.mitti.com/docs/mitti-exporter-data#action-assignees)
-  * [Issues](https://developer.mitti.com/docs/mitti-exporter-data#issues)
+  * [Inspections](https://developer.mitti.com/docs/understanding-the-data#inspections)
+  * [Inspection items](https://developer.mitti.com/docs/understanding-the-data#inspection-items)
+  * [Templates](https://developer.mitti.com/docs/understanding-the-data#templates)
+  * [Template access](https://developer.mitti.com/docs/understanding-the-data#template-access)
+  * [Organization](https://developer.mitti.com/docs/understanding-the-data#organization)
+  * [Sites](https://developer.mitti.com/docs/understanding-the-data#sites)
+  * [Users](https://developer.mitti.com/docs/understanding-the-data#users)
+  * [Groups](https://developer.mitti.com/docs/understanding-the-data#groups)
+  * [Group users](https://developer.mitti.com/docs/understanding-the-data#group-users)
+  * [Activity log events](https://developer.mitti.com/docs/understanding-the-data#activity-log-events)
+  * [Schedules](https://developer.mitti.com/docs/understanding-the-data#schedules)
+  * [Schedule assignees](https://developer.mitti.com/docs/understanding-the-data#schedule-assignees)
+  * [Schedule occurrences](https://developer.mitti.com/docs/understanding-the-data#schedule-occurrences)
+  * [New schedules](https://developer.mitti.com/docs/understanding-the-data#new-schedules)
+  * [New schedule assignees](https://developer.mitti.com/docs/understanding-the-data#new-schedule-assignees)
+  * [New schedule occurrences](https://developer.mitti.com/docs/understanding-the-data#new-schedule-occurrences)
+  * [Actions](https://developer.mitti.com/docs/understanding-the-data#actions)
+  * [Action assignees](https://developer.mitti.com/docs/understanding-the-data#action-assignees)
+  * [Action timeline items](https://developer.mitti.com/docs/understanding-the-data#action-timeline-items)
+  * [Issues](https://developer.mitti.com/docs/understanding-the-data#issues)
+  * [Issue timeline items](https://developer.mitti.com/docs/understanding-the-data#issue-timeline-items)
+  * [Assets](https://developer.mitti.com/docs/understanding-the-data#assets)
 
 > The [Python version of Mitti Exporter](https://github.com/SafetyCulture/mitti-exporter/tree/v2) is no longer being maintained. We recommend downloading this latest version for faster exporting and additional data sets.
 
@@ -41,8 +51,8 @@ This is a monorepo containing both the CLI and the desktop UI:
 ```
 .
 ├── cli/          # Go CLI tool (module: github.com/SafetyCulture/mitti-exporter)
-├── ui/           # Wails v2 desktop app (React + Tailwind + shadcn/ui)
-│   └── frontend/ # React frontend (pnpm)
+├── ui/           # Wails v2 desktop app (Go + Svelte)
+│   └── frontend/ # Svelte frontend (Vite, pnpm)
 ├── go.work       # Go workspace linking cli/ and ui/
 └── .github/      # CI workflows
 ```
@@ -53,10 +63,11 @@ The UI references the CLI as a local module via Go workspaces, so both always bu
 
 ### Prerequisites
 
-* [Go 1.23+](https://golang.org/doc/install) (toolchain 1.24.4 is fetched automatically)
+* [Go 1.25+](https://golang.org/doc/install) (toolchain 1.26.10 is fetched automatically)
 * [pnpm 10+](https://pnpm.io/installation) (for the UI frontend)
 * [Node.js 20+](https://nodejs.org/) (LTS)
-* [Wails v2 CLI](https://wails.io/docs/gettingstarted/installation/) (for UI development)
+* [Wails v2 CLI](https://wails.io/docs/gettingstarted/installation/) v2.12.0 (for UI development):
+  `go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0`
 
 ### CLI
 
@@ -81,6 +92,9 @@ cd ui
 
 # Dev server with hot reload
 wails dev
+
+# Unit tests
+go test ./...
 
 # Production build
 wails build
