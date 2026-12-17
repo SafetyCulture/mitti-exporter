@@ -63,7 +63,7 @@ The UI references the CLI as a local module via Go workspaces, so both always bu
 
 ### Prerequisites
 
-* [Go 1.25+](https://golang.org/doc/install) (toolchain 1.26.10 is fetched automatically)
+* [Go 1.25+](https://golang.org/doc/install) (toolchain 1.26.12 is fetched automatically)
 * [pnpm 10+](https://pnpm.io/installation) (for the UI frontend)
 * [Node.js 20+](https://nodejs.org/) (LTS)
 * [Wails v2 CLI](https://wails.io/docs/gettingstarted/installation/) v2.12.0 (for UI development):
