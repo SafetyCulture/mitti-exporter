@@ -544,3 +544,32 @@ user_2,role_123,user.2@example.com,User 2,User 2,false,,--date--,,--date--`
 user_3,role_123,user.3@example.com,User 3,User 3,false,,--date--,premium,--date--`
 	assert.Equal(t, strings.TrimSpace(expected2), content2String)
 }
+
+func TestCSVExporterFinaliseExport_should_not_delete_files_of_other_feeds_sharing_the_name_prefix(t *testing.T) {
+	exporter, err := getTemporaryCSVExporter()
+	require.NoError(t, err)
+
+	// files left by an earlier export of the "assets" feed, which should be replaced
+	oldAssetsFiles := []string{"assets.csv", "assets-20250101000000.123.csv"}
+	// files written by the "assets_maintenance" feed, which must be kept
+	otherFeedFiles := []string{"assets_maintenance.csv", "assets_maintenance-20250101000000.123.csv"}
+	for _, name := range append(oldAssetsFiles, otherFeedFiles...) {
+		require.NoError(t, os.WriteFile(filepath.Join(exporter.ExportPath, name), []byte("data"), 0666))
+	}
+
+	assetFeed := &feed.AssetFeed{}
+	require.NoError(t, exporter.InitFeed(assetFeed, &feed.InitFeedOptions{Truncate: false}))
+	require.NoError(t, exporter.WriteRows(assetFeed, []feed.Asset{{ID: "asset_1", Code: "A1"}}))
+	require.NoError(t, exporter.FinaliseExport(assetFeed, &[]feed.Asset{}))
+
+	for _, name := range otherFeedFiles {
+		fileExists(t, filepath.Join(exporter.ExportPath, name))
+	}
+
+	_, err = os.Stat(filepath.Join(exporter.ExportPath, "assets-20250101000000.123.csv"))
+	assert.True(t, os.IsNotExist(err))
+
+	content, err := os.ReadFile(filepath.Join(exporter.ExportPath, "assets.csv"))
+	require.NoError(t, err)
+	assert.Contains(t, string(content), "asset_1,A1")
+}
