@@ -95,6 +95,7 @@ func (f *ActionFeed) Columns() []string {
 		"organisation_id",
 		"completed_at",
 		"action_label",
+		"asset_id",
 		"unique_id",
 	}
 }
