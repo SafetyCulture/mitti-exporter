@@ -167,13 +167,20 @@ func (e *CSVExporter) createRolloverFile(file *os.File, feedName string) error {
 }
 
 func (e *CSVExporter) cleanOldFiles(feedName string) error {
-	files, err := filepath.Glob(filepath.Join(e.ExportPath, fmt.Sprintf("%s*.csv", feedName)))
-	if err != nil {
-		return events.NewEventError(err, events.ErrorSeverityError, events.ErrorSubSystemFileOperations, false)
+	// Match only this feed's own file and its rollover files (<feed>-<timestamp>.csv).
+	// A plain "<feed>*.csv" pattern would also match other feeds whose name starts
+	// with this one, e.g. "assets" would remove "assets_maintenance.csv".
+	var files []string
+	for _, pattern := range []string{"%s.csv", "%s-*.csv"} {
+		matches, err := filepath.Glob(filepath.Join(e.ExportPath, fmt.Sprintf(pattern, feedName)))
+		if err != nil {
+			return events.NewEventError(err, events.ErrorSeverityError, events.ErrorSubSystemFileOperations, false)
+		}
+		files = append(files, matches...)
 	}
 
 	for _, f := range files {
-		err = os.Remove(f)
+		err := os.Remove(f)
 		if err != nil {
 			return events.NewEventError(err, events.ErrorSeverityError, events.ErrorSubSystemFileOperations, false)
 		}
