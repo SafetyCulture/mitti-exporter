@@ -2,6 +2,7 @@ package api_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/SafetyCulture/mitti-exporter/pkg/internal/feed"
@@ -47,4 +48,34 @@ func TestActionFeed_Export_ShouldNotFailWhen403(t *testing.T) {
 
 	err = actionsFeed.Export(context.Background(), apiClient, exporter, "")
 	assert.NoError(t, err)
+}
+
+func TestActionFeed_Export_should_update_asset_id_added_after_first_export(t *testing.T) {
+	defer gock.Off()
+	// drop the mocks that other tests left behind
+	gock.Flush()
+
+	exporter, err := getInmemorySQLExporter("")
+	assert.NoError(t, err)
+
+	apiClient := GetTestClient()
+	gock.InterceptClient(apiClient.HTTPClient())
+
+	actionsFeed := feed.ActionFeed{Limit: 100, Incremental: true}
+
+	// the same action is exported twice: the asset is only added to it before the second export
+	for _, assetID := range []string{"", "asset_id_123"} {
+		gock.New("http://localhost:9999").
+			Get("/feed/actions").
+			Reply(200).
+			BodyString(fmt.Sprintf(`{"metadata":{},"data":[{"id":"123","modified_at":"2020-11-12T00:00:00.000Z","asset_id":%q}]}`, assetID))
+
+		assert.NoError(t, actionsFeed.Export(context.Background(), apiClient, exporter, ""))
+
+		var rows []feed.Action
+		assert.NoError(t, exporter.DB.Table("actions").Scan(&rows).Error)
+		if assert.Len(t, rows, 1) {
+			assert.Equal(t, assetID, rows[0].AssetID)
+		}
+	}
 }
