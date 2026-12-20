@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -275,10 +276,35 @@ func (c *ConfigurationManager) SaveConfiguration() error {
 	if err != nil {
 		return fmt.Errorf("marshal: %w", err)
 	}
-	if err := os.WriteFile(filepath.Join(c.path, c.fileName), data, 0666); err != nil {
+	target := filepath.Join(c.path, c.fileName)
+	if err := os.MkdirAll(filepath.Dir(target), 0700); err != nil {
+		return fmt.Errorf("creating directory for %s: %w", c.fileName, err)
+	}
+	if err := writeOwnerOnlyFile(target, data); err != nil {
 		return fmt.Errorf("writing file %s: %w", c.fileName, err)
 	}
 	return nil
+}
+
+// writeOwnerOnlyFile writes data to path in place, restricting the file to its owner before any
+// credentials are written to it. Writing in place keeps the permissions and ACL of an existing file,
+// and a symbolic link is followed to the file it points to, as os.WriteFile does.
+func writeOwnerOnlyFile(path string, data []byte) error {
+	// Opening without O_TRUNC leaves a read-only file untouched and fails before anything changes.
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE, 0600)
+	if err != nil {
+		return err
+	}
+	// A file that cannot be restricted fails here, before any credentials are written.
+	if err := f.Chmod(0600); err != nil {
+		return errors.Join(err, f.Close())
+	}
+	if err := f.Truncate(0); err != nil {
+		return errors.Join(err, f.Close())
+	}
+	_, writeErr := f.Write(data)
+	syncErr := f.Sync()
+	return errors.Join(writeErr, syncErr, f.Close())
 }
 
 // BuildConfigurationWithDefaults will set up an initial configuration with default values
