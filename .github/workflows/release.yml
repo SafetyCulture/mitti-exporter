@@ -7,7 +7,7 @@ on:
       - "v*.*.*"
 
 env:
-  GO_VERSION: '1.26.10'
+  GO_VERSION: '1.26.12'
 
 jobs:
   cli-linux-amd64:
