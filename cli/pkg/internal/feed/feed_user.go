@@ -25,6 +25,8 @@ type User struct {
 	ExportedAt     time.Time  `json:"exported_at" csv:"exported_at" gorm:"autoUpdateTime"`
 	SeatType       string     `json:"seat_type" csv:"seat_type" gorm:"seat_type"`
 	CreatedAt      *time.Time `json:"created_at" csv:"created_at" gorm:"autoCreateTime"`
+	CreationMethod string     `json:"creation_method" csv:"creation_method"`
+	CreationActor  string     `json:"creation_actor" csv:"creation_actor"`
 }
 
 // UserFeed is a representation of the users feed
@@ -67,6 +69,8 @@ func (f *UserFeed) Columns() []string {
 		"exported_at",
 		"seat_type",
 		"created_at",
+		"creation_method",
+		"creation_actor",
 	}
 }
 

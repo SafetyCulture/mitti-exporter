@@ -399,8 +399,8 @@ func TestCSVExporter_should_do_rollover_files(t *testing.T) {
 
 	contentString := dateRegex.ReplaceAllLiteralString(strings.TrimSpace(string(content)), "--date--")
 
-	expected := `user_id,organisation_id,email,firstname,lastname,active,last_seen_at,exported_at,seat_type,created_at
-user_2,role_123,user.2@example.com,User 2,User 2,false,,--date--,,--date--`
+	expected := `user_id,organisation_id,email,firstname,lastname,active,last_seen_at,exported_at,seat_type,created_at,creation_method,creation_actor
+user_2,role_123,user.2@example.com,User 2,User 2,false,,--date--,,--date--,,`
 	assert.Equal(t, strings.TrimSpace(expected), contentString)
 }
 
@@ -472,10 +472,10 @@ func TestCSVExporterFinaliseExport_should_write_rows_out_to_file(t *testing.T) {
 
 	contentString := dateRegex.ReplaceAllLiteralString(strings.TrimSpace(string(content)), "--date--")
 
-	expected := `user_id,organisation_id,email,firstname,lastname,active,last_seen_at,exported_at,seat_type,created_at
-user_1,role_123,user.1@example.com,User 1,User 1,false,,--date--,,--date--
-user_2,role_123,user.2@example.com,User 2,User 2,false,,--date--,premium,--date--
-user_3,role_123,user.3@example.com,User 3,User 3,false,,--date--,,--date--`
+	expected := `user_id,organisation_id,email,firstname,lastname,active,last_seen_at,exported_at,seat_type,created_at,creation_method,creation_actor
+user_1,role_123,user.1@example.com,User 1,User 1,false,,--date--,,--date--,,
+user_2,role_123,user.2@example.com,User 2,User 2,false,,--date--,premium,--date--,,
+user_3,role_123,user.3@example.com,User 3,User 3,false,,--date--,,--date--,,`
 	assert.Equal(t, strings.TrimSpace(expected), contentString)
 }
 
@@ -530,9 +530,9 @@ func TestCSVExporterFinaliseExport_should_write_rows_to_multiple_file(t *testing
 
 	content1String := dateRegex.ReplaceAllLiteralString(strings.TrimSpace(string(content1)), "--date--")
 
-	expected1 := `user_id,organisation_id,email,firstname,lastname,active,last_seen_at,exported_at,seat_type,created_at
-user_1,role_123,user.1@example.com,User 1,User 1,false,,--date--,,--date--
-user_2,role_123,user.2@example.com,User 2,User 2,false,,--date--,,--date--`
+	expected1 := `user_id,organisation_id,email,firstname,lastname,active,last_seen_at,exported_at,seat_type,created_at,creation_method,creation_actor
+user_1,role_123,user.1@example.com,User 1,User 1,false,,--date--,,--date--,,
+user_2,role_123,user.2@example.com,User 2,User 2,false,,--date--,,--date--,,`
 	assert.Equal(t, strings.TrimSpace(expected1), content1String)
 
 	content2, err := os.ReadFile(files[1])
@@ -540,7 +540,7 @@ user_2,role_123,user.2@example.com,User 2,User 2,false,,--date--,,--date--`
 
 	content2String := dateRegex.ReplaceAllLiteralString(strings.TrimSpace(string(content2)), "--date--")
 
-	expected2 := `user_id,organisation_id,email,firstname,lastname,active,last_seen_at,exported_at,seat_type,created_at
-user_3,role_123,user.3@example.com,User 3,User 3,false,,--date--,premium,--date--`
+	expected2 := `user_id,organisation_id,email,firstname,lastname,active,last_seen_at,exported_at,seat_type,created_at,creation_method,creation_actor
+user_3,role_123,user.3@example.com,User 3,User 3,false,,--date--,premium,--date--,,`
 	assert.Equal(t, strings.TrimSpace(expected2), content2String)
 }

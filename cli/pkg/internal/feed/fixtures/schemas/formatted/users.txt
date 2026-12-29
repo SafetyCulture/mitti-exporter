@@ -11,4 +11,6 @@
 | exported_at     | datetime |             |
 | seat_type       | TEXT     |             |
 | created_at      | datetime |             |
+| creation_method | TEXT     |             |
+| creation_actor  | TEXT     |             |
 +-----------------+----------+-------------+

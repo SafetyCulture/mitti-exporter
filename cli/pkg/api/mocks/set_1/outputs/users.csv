@@ -1,5 +1,5 @@
-user_id,organisation_id,email,firstname,lastname,active,last_seen_at,exported_at,seat_type,created_at
-user_1,role_123,tests+dwight.schrute@example.com,Dwight,Schrute,true,--date--,--date--,premium,--date--
-user_2,role_123,tests+abraham.lincoln@example.com,Abraham,Lincoln,true,,--date--,lite,--date--
-user_3,role_123,tests+stefani.joanne.angelina.germanotta@example.com,Stefani Joanne Angelina,Germanotta,true,,--date--,premium,--date--
-user_4,role_123,tests+Agnetha.Fältskog@example.com,Agnetha,Fältskog,false,,--date--,,--date--
+user_id,organisation_id,email,firstname,lastname,active,last_seen_at,exported_at,seat_type,created_at,creation_method,creation_actor
+user_1,role_123,tests+dwight.schrute@example.com,Dwight,Schrute,true,--date--,--date--,premium,--date--,admin,person
+user_2,role_123,tests+abraham.lincoln@example.com,Abraham,Lincoln,true,,--date--,lite,--date--,,
+user_3,role_123,tests+stefani.joanne.angelina.germanotta@example.com,Stefani Joanne Angelina,Germanotta,true,,--date--,premium,--date--,,
+user_4,role_123,tests+Agnetha.Fältskog@example.com,Agnetha,Fältskog,false,,--date--,,--date--,,

@@ -13,7 +13,9 @@
       "active": true,
       "organisation_id": "role_123",
       "last_seen_at": "2020-10-29T12:28:42.000Z",
-      "seat_type": "premium"
+      "seat_type": "premium",
+      "creation_method": "admin",
+      "creation_actor": "person"
     },
     {
       "id": "user_2",
